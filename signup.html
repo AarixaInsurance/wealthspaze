@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Partner Sign Up | Wealth Spaze</title>
+  <meta name="description" content="Sign up as a Partner on Wealth Spaze — Complete Enterprise Platform for MFDs and Wealth Managers." />
+  
+  <!-- Favicon -->
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800;900&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="signup.css" />
+</head>
+<body class="signup-body">
+
+  <!-- ================= TOP HEADER ================= -->
+  <header class="signup-header">
+    <div class="container signup-header-inner">
+      <a href="index.html" class="brand-logo" aria-label="Wealth Spaze Home">
+        <div class="brand-logo-container">
+          <svg class="logo-svg" viewBox="0 0 520 60" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <text x="2" y="44" font-family="'Montserrat', sans-serif" font-weight="900" font-size="44" fill="#00234B" letter-spacing="1.5">WE</text>
+            <g transform="translate(86, 11)">
+              <path d="M18 0L0 33H12.5L18 21.5L23.5 33H36L18 0Z" fill="#F5A623"/>
+              <path d="M21 26L23.5 33H36L27 18L21 26Z" fill="#00234B"/>
+            </g>
+            <text x="128" y="44" font-family="'Montserrat', sans-serif" font-weight="900" font-size="44" fill="#00234B" letter-spacing="1.5">LTH</text>
+            <text x="246" y="44" font-family="'Montserrat', sans-serif" font-weight="900" font-size="44" fill="#00234B" letter-spacing="1.5">SP</text>
+            <g transform="translate(318, 11)">
+              <path d="M18 0L0 33H12.5L18 21.5L23.5 33H36L18 0Z" fill="#F5A623"/>
+              <path d="M36 33L18 0L30 0L48 33H36Z" fill="#00234B"/>
+            </g>
+            <text x="368" y="44" font-family="'Montserrat', sans-serif" font-weight="900" font-size="44" fill="#00234B" letter-spacing="1.5">ZE</text>
+          </svg>
+          <span class="brand-tagline">POWERED BY AARIXA INNOVIX</span>
+        </div>
+      </a>
+
+      <div class="signup-header-actions">
+        <a href="index.html" class="btn btn-outline-navy">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to Home</span>
+        </a>
+        <a href="https://mfd.wealthspaze.com/" target="_blank" rel="noopener noreferrer" class="btn btn-gold">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span>MFD Login</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ================= FORM CONTAINER ================= -->
+  <main class="signup-main">
+    <div class="signup-container">
+      
+      <!-- Page Title & Instructions -->
+      <div class="signup-title-wrap">
+        <h1 class="signup-page-title">Partner Sign Up</h1>
+        <p class="signup-page-desc">Complete the form below to register your account. All details, credentials, and uploaded assets will be securely transmitted to our administrative onboarding team.</p>
+      </div>
+
+      <!-- Feedback Banner -->
+      <div id="signupFeedback" class="signup-feedback-banner hidden" role="alert"></div>
+
+      <!-- Main Form -->
+      <form id="partnerSignupForm" class="signup-form-card" enctype="multipart/form-data" novalidate>
+
+        <!-- SECTION 1: PERSONAL & CONTACT DETAILS -->
+        <div class="form-section">
+          <h2 class="form-section-heading">Personal Details</h2>
+          <div class="form-grid-3">
+            
+            <div class="form-field">
+              <label for="name" class="form-label">Name / Customer Name <span class="required">*</span></label>
+              <input type="text" id="name" name="name" class="form-input" placeholder="Enter Name" required />
+            </div>
+
+            <div class="form-field">
+              <label for="dob" class="form-label">Date of Birth <span class="required">*</span></label>
+              <input type="date" id="dob" name="dob" class="form-input date-input" required />
+            </div>
+
+            <div class="form-field">
+              <label for="mobile_no" class="form-label">Mobile No <span class="required">*</span></label>
+              <input type="tel" id="mobile_no" name="mobile_no" class="form-input" placeholder="Enter Mobile No" maxlength="15" required />
+            </div>
+
+            <div class="form-field">
+              <label for="tel_nos" class="form-label">Tel Nos (Landline / Alternate)</label>
+              <input type="tel" id="tel_nos" name="tel_nos" class="form-input" placeholder="Enter Telephone No" />
+            </div>
+
+            <div class="form-field">
+              <label for="email_id" class="form-label">Email ID <span class="required">*</span></label>
+              <input type="email" id="email_id" name="email_id" class="form-input" placeholder="Enter Email ID" required />
+            </div>
+
+            <div class="form-field">
+              <label for="pan_no" class="form-label">PAN No <span class="required">*</span></label>
+              <input type="text" id="pan_no" name="pan_no" class="form-input uppercase" placeholder="Enter PAN No" maxlength="10" required />
+            </div>
+
+            <div class="form-field">
+              <label for="service_rm" class="form-label">RM Name</label>
+              <input type="text" id="service_rm" name="service_rm" class="form-input" placeholder="Enter RM Name" />
+            </div>
+
+            <div class="form-field">
+              <label for="contact_person" class="form-label">Contact Person</label>
+              <input type="text" id="contact_person" name="contact_person" class="form-input" placeholder="Enter Contact Person" />
+            </div>
+
+          </div>
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 2: ENTITY & PORTAL DETAILS -->
+        <div class="form-section">
+          <h2 class="form-section-heading">Entity &amp; Portal Details</h2>
+          <div class="form-grid-3">
+            
+            <div class="form-field">
+              <label for="invoice_name" class="form-label">Invoice in Name of</label>
+              <input type="text" id="invoice_name" name="invoice_name" class="form-input" placeholder="Enter Invoice Entity Name" />
+            </div>
+
+            <div class="form-field">
+              <label for="display_name_portal" class="form-label">Display Name on Portal</label>
+              <input type="text" id="display_name_portal" name="display_name_portal" class="form-input" placeholder="Enter Display Name" />
+            </div>
+
+            <div class="form-field">
+              <label for="doe" class="form-label">Date of Enrollment / Establishment (DOE)</label>
+              <input type="date" id="doe" name="doe" class="form-input date-input" />
+            </div>
+
+            <div class="form-field full-col">
+              <label for="mailback_access_person" class="form-label">Name and Mobile No of Person with access to Registrar Mailback files</label>
+              <input type="text" id="mailback_access_person" name="mailback_access_person" class="form-input" placeholder="e.g. John Doe - 9876543210" />
+            </div>
+
+            <div class="form-field full-col">
+              <label for="report_address" class="form-label">Address (Appears in Portfolio Reports)</label>
+              <input type="text" id="report_address" name="report_address" class="form-input" placeholder="Enter Address for Portfolio Reports" />
+            </div>
+
+          </div>
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 3: LOGO -->
+        <div class="form-section">
+          <h2 class="form-section-heading">Logo</h2>
+          <div class="logo-upload-wrap">
+            <div class="file-input-row">
+              <label for="logo" class="custom-file-btn">Choose File</label>
+              <span id="logoFileName" class="file-name-display">No file chosen</span>
+              <input type="file" id="logo" name="logo" class="hidden-file-input" accept="image/png,image/jpeg,image/jpg,image/webp,image/svg+xml" />
+            </div>
+            <p class="file-hint">Max 5MB. Landscape recommended (width &gt;= height).</p>
+            <div id="logoPreviewWrap" class="logo-preview-box hidden">
+              <img id="logoPreviewImg" src="" alt="Selected Logo Preview" />
+              <button type="button" id="removeLogoBtn" class="remove-logo-btn" title="Remove logo">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 4: SUB DOMAIN -->
+        <div class="form-section">
+          <h2 class="form-section-heading">Sub Domain</h2>
+          <div class="form-grid-1">
+            <div class="form-field">
+              <input type="text" id="sub_domain" name="sub_domain" class="form-input" placeholder="Enter Sub Domain" />
+            </div>
+          </div>
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 5: BILLING DETAILS -->
+        <div class="form-section">
+          <h2 class="form-section-heading">Billing Details</h2>
+          <div class="form-grid-3">
+            
+            <div class="form-field">
+              <label for="billing_name" class="form-label">Billing Name</label>
+              <input type="text" id="billing_name" name="billing_name" class="form-input" placeholder="Enter Billing Name" />
+            </div>
+
+            <div class="form-field">
+              <label for="gst_number" class="form-label">GST Number</label>
+              <input type="text" id="gst_number" name="gst_number" class="form-input uppercase" placeholder="Enter GST Number" maxlength="15" />
+            </div>
+
+            <div class="form-field">
+              <label for="gst_date" class="form-label">Date of GST Registration</label>
+              <input type="date" id="gst_date" name="gst_date" class="form-input date-input" />
+            </div>
+
+            <div class="form-field">
+              <label for="address_1" class="form-label">Address 1</label>
+              <input type="text" id="address_1" name="address_1" class="form-input" placeholder="Enter Address 1" />
+            </div>
+
+            <div class="form-field">
+              <label for="address_2" class="form-label">Address 2</label>
+              <input type="text" id="address_2" name="address_2" class="form-input" placeholder="Enter Address 2" />
+            </div>
+
+            <div class="form-field">
+              <label for="address_3" class="form-label">Address 3</label>
+              <input type="text" id="address_3" name="address_3" class="form-input" placeholder="Enter Address 3" />
+            </div>
+
+            <div class="form-field">
+              <label for="state" class="form-label">State</label>
+              <div class="select-wrapper">
+                <select id="state" name="state" class="form-select">
+                  <option value="" selected>Select</option>
+                  <option value="Andhra Pradesh">Andhra Pradesh</option>
+                  <option value="Assam">Assam</option>
+                  <option value="Bihar">Bihar</option>
+                  <option value="Chandigarh">Chandigarh</option>
+                  <option value="Chhattisgarh">Chhattisgarh</option>
+                  <option value="Delhi">Delhi</option>
+                  <option value="Goa">Goa</option>
+                  <option value="Gujarat">Gujarat</option>
+                  <option value="Haryana">Haryana</option>
+                  <option value="Himachal Pradesh">Himachal Pradesh</option>
+                  <option value="Jammu and Kashmir">Jammu and Kashmir</option>
+                  <option value="Jharkhand">Jharkhand</option>
+                  <option value="Karnataka">Karnataka</option>
+                  <option value="Kerala">Kerala</option>
+                  <option value="Madhya Pradesh">Madhya Pradesh</option>
+                  <option value="Maharashtra">Maharashtra</option>
+                  <option value="Odisha">Odisha</option>
+                  <option value="Punjab">Punjab</option>
+                  <option value="Rajasthan">Rajasthan</option>
+                  <option value="Tamil Nadu">Tamil Nadu</option>
+                  <option value="Telangana">Telangana</option>
+                  <option value="Uttar Pradesh">Uttar Pradesh</option>
+                  <option value="Uttarakhand">Uttarakhand</option>
+                  <option value="West Bengal">West Bengal</option>
+                </select>
+                <i class="fa-solid fa-chevron-down select-chevron"></i>
+              </div>
+            </div>
+
+            <div class="form-field">
+              <label for="city" class="form-label">City</label>
+              <input type="text" id="city" name="city" class="form-input" placeholder="Enter City" />
+            </div>
+
+            <div class="form-field">
+              <label for="pin" class="form-label">Pin</label>
+              <input type="text" id="pin" name="pin" class="form-input" placeholder="Enter Pin" maxlength="6" />
+            </div>
+
+          </div>
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 6: BANK DETAILS -->
+        <div class="form-section">
+          <h2 class="form-section-heading">Bank Details</h2>
+          <div class="form-grid-3">
+            
+            <div class="form-field">
+              <label for="bank_name" class="form-label">Bank Name</label>
+              <input type="text" id="bank_name" name="bank_name" class="form-input" placeholder="Enter Bank Name" />
+            </div>
+
+            <div class="form-field">
+              <label for="account_number" class="form-label">Account Number</label>
+              <input type="text" id="account_number" name="account_number" class="form-input" placeholder="Enter Account Number" />
+            </div>
+
+            <div class="form-field">
+              <label for="ifsc" class="form-label">IFSC</label>
+              <input type="text" id="ifsc" name="ifsc" class="form-input uppercase" placeholder="Enter IFSC" maxlength="11" />
+            </div>
+
+            <div class="form-field">
+              <label for="account_type" class="form-label">Account Type</label>
+              <input type="text" id="account_type" name="account_type" class="form-input" placeholder="Enter Account Type" />
+            </div>
+
+            <div class="form-field">
+              <label for="micr_no" class="form-label">MICR No</label>
+              <input type="text" id="micr_no" name="micr_no" class="form-input" placeholder="Enter MICR No" maxlength="9" />
+            </div>
+
+          </div>
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 7: ARN DETAILS & PLATFORM CREDENTIALS -->
+        <div class="form-section">
+          <div class="arn-header-row">
+            <div>
+              <h2 class="form-section-heading">ARN Details &amp; Platform Credentials</h2>
+              <p class="section-subtext">Provide your primary ARN and related execution platform / API credentials.</p>
+            </div>
+            <button type="button" id="openAddArnModalBtn" class="btn btn-outline-navy add-arn-btn">
+              <i class="fa-solid fa-plus"></i>
+              <span>Add Another ARN</span>
+            </button>
+          </div>
+
+          <!-- Primary ARN Grid -->
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label for="arn_no" class="form-label">ARN No <span class="required">*</span></label>
+              <input type="text" id="arn_no" name="arn_no" class="form-input uppercase" placeholder="Enter ARN No (e.g. ARN-12345)" required />
+            </div>
+
+            <div class="form-field">
+              <label for="euin" class="form-label">EUIN (Preferred) <span class="required">*</span></label>
+              <input type="text" id="euin" name="euin" class="form-input uppercase" placeholder="Enter EUIN" required />
+            </div>
+
+            <div class="form-field">
+              <label for="company_name" class="form-label">Company Name <span class="required">*</span></label>
+              <input type="text" id="company_name" name="company_name" class="form-input" placeholder="Enter Company Name" required />
+            </div>
+
+            <div class="form-field">
+              <label for="from_date" class="form-label">From date <span class="required">*</span></label>
+              <input type="date" id="from_date" name="from_date" class="form-input date-input" required />
+            </div>
+
+            <div class="form-field">
+              <label for="to_date" class="form-label">To date <span class="required">*</span></label>
+              <input type="date" id="to_date" name="to_date" class="form-input date-input" required />
+            </div>
+          </div>
+
+          <!-- Subsection: Exchange API Credentials (Matched exactly to reference) -->
+          <div class="credential-box">
+            <h3 class="credential-box-title"><i class="fa-solid fa-chart-line"></i> NSE API Credentials</h3>
+            <div class="form-grid-3">
+              <div class="form-field">
+                <label for="nse_login_user_id" class="form-label">Login User ID</label>
+                <input type="text" id="nse_login_user_id" name="nse_login_user_id" class="form-input" placeholder="Demo" />
+              </div>
+
+              <div class="form-field">
+                <label for="nse_member_code" class="form-label">Member Code</label>
+                <input type="text" id="nse_member_code" name="nse_member_code" class="form-input" placeholder="e.g. MEMBER01" />
+              </div>
+
+              <div class="form-field">
+                <label for="nse_api_secret" class="form-label">API Secret</label>
+                <div class="pwd-input-wrap">
+                  <input type="password" id="nse_api_secret" name="nse_api_secret" class="form-input" placeholder="Enter API Secret" />
+                  <button type="button" class="pwd-toggle-btn" data-target="nse_api_secret" title="Toggle visibility">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="nse_member_license_key" class="form-label">Member License Key</label>
+                <div class="pwd-input-wrap">
+                  <input type="password" id="nse_member_license_key" name="nse_member_license_key" class="form-input" placeholder="License Key" />
+                  <button type="button" class="pwd-toggle-btn" data-target="nse_member_license_key" title="Toggle visibility">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subsection: BSE MFD API Credentials -->
+          <div class="credential-box">
+            <h3 class="credential-box-title"><i class="fa-solid fa-building-columns"></i> BSE MFD API Credentials</h3>
+            <div class="form-grid-3">
+              <div class="form-field">
+                <label for="bse_mfd_username" class="form-label">BSE MFD API Username</label>
+                <input type="text" id="bse_mfd_username" name="bse_mfd_username" class="form-input" placeholder="Enter BSE MFD API Username" />
+              </div>
+
+              <div class="form-field">
+                <label for="bse_mfd_member_id" class="form-label">BSE MFD MemberID</label>
+                <input type="text" id="bse_mfd_member_id" name="bse_mfd_member_id" class="form-input" placeholder="Enter BSE MFD MemberID" />
+              </div>
+
+              <div class="form-field">
+                <label for="bse_mfd_password" class="form-label">BSE MFD API Password</label>
+                <div class="pwd-input-wrap">
+                  <input type="password" id="bse_mfd_password" name="bse_mfd_password" class="form-input" placeholder="Enter BSE MFD API Password" />
+                  <button type="button" class="pwd-toggle-btn" data-target="bse_mfd_password" title="Toggle visibility">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subsection: CAMS FundsNet Credentials -->
+          <div class="credential-box">
+            <h3 class="credential-box-title"><i class="fa-solid fa-shield-halved"></i> CAMS (FundsNet) Credentials</h3>
+            <div class="form-grid-3">
+              <div class="form-field">
+                <label for="fundsnet_login_id" class="form-label">FundsNet Login ID</label>
+                <input type="text" id="fundsnet_login_id" name="fundsnet_login_id" class="form-input" placeholder="Enter FundsNet Login ID" />
+              </div>
+
+              <div class="form-field">
+                <label for="fundsnet_password" class="form-label">FundsNet Password</label>
+                <div class="pwd-input-wrap">
+                  <input type="password" id="fundsnet_password" name="fundsnet_password" class="form-input" placeholder="Enter FundsNet Password" />
+                  <button type="button" class="pwd-toggle-btn" data-target="fundsnet_password" title="Toggle visibility">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="fundsnet_security_answer" class="form-label">FundsNet Security Answer (Common to all Qs)</label>
+                <input type="text" id="fundsnet_security_answer" name="fundsnet_security_answer" class="form-input" placeholder="Enter Security Answer" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Subsection: CAMS (Edge360) Credentials -->
+          <div class="credential-box">
+            <h3 class="credential-box-title"><i class="fa-solid fa-key"></i> CAMS (Edge360) Credentials</h3>
+            <div class="form-grid-3">
+              <div class="form-field">
+                <label for="edge360_login_id" class="form-label">Edge360 Login ID</label>
+                <input type="text" id="edge360_login_id" name="edge360_login_id" class="form-input" placeholder="Enter Edge360 Login ID" />
+              </div>
+
+              <div class="form-field">
+                <label for="edge360_password" class="form-label">Edge360 Password</label>
+                <div class="pwd-input-wrap">
+                  <input type="password" id="edge360_password" name="edge360_password" class="form-input" placeholder="Enter Edge360 Password" />
+                  <button type="button" class="pwd-toggle-btn" data-target="edge360_password" title="Toggle visibility">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label for="edge360_security_answer" class="form-label">Edge360 Security Answer</label>
+                <input type="text" id="edge360_security_answer" name="edge360_security_answer" class="form-input" placeholder="Enter Security Answer" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Container to display added additional ARNs -->
+          <div id="additionalArnsContainer" class="added-arns-list"></div>
+
+          <!-- Hidden JSON field to hold array of additional ARNs -->
+          <input type="hidden" id="additional_arns_json" name="additional_arns_json" value="" />
+
+        </div>
+
+        <hr class="form-divider" />
+
+        <!-- SECTION 8: RTA MAILBACK DETAILS -->
+        <div class="form-section">
+          <h2 class="form-section-heading">RTA Mailback Details</h2>
+          <p class="section-subtext">Mailback feed configurations for automated transaction and statement sync.</p>
+
+          <div class="mailback-grid">
+            
+            <!-- CAMS Mailback Block (Clean without User ID/Password N/A text) -->
+            <div class="mailback-card">
+              <div class="mailback-card-header">
+                <strong><i class="fa-solid fa-envelope-open-text"></i> CAMS Mailback</strong>
+              </div>
+              <div class="mailback-card-body">
+                <div class="form-field">
+                  <label for="cams_mailback_email" class="form-label">Email ID</label>
+                  <input type="email" id="cams_mailback_email" name="cams_mailback_email" class="form-input" placeholder="Enter CAMS Mailback Email" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Karvy (KFintech) Mailback Block -->
+            <div class="mailback-card">
+              <div class="mailback-card-header">
+                <strong><i class="fa-solid fa-envelope-open-text"></i> Karvy (KFintech) Mailback</strong>
+              </div>
+              <div class="mailback-card-body">
+                <div class="form-field">
+                  <label for="karvy_mailback_email" class="form-label">Email ID</label>
+                  <input type="email" id="karvy_mailback_email" name="karvy_mailback_email" class="form-input" placeholder="Enter Karvy Mailback Email" />
+                </div>
+                <div class="form-field">
+                  <label for="karvy_mailback_userid" class="form-label">User ID</label>
+                  <input type="text" id="karvy_mailback_userid" name="karvy_mailback_userid" class="form-input" placeholder="Enter Karvy User ID" />
+                </div>
+                <div class="form-field">
+                  <label for="karvy_mailback_password" class="form-label">Password</label>
+                  <div class="pwd-input-wrap">
+                    <input type="password" id="karvy_mailback_password" name="karvy_mailback_password" class="form-input" placeholder="Enter Karvy Password" />
+                    <button type="button" class="pwd-toggle-btn" data-target="karvy_mailback_password" title="Toggle visibility">
+                      <i class="fa-regular fa-eye"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- FORM SUBMIT BUTTON -->
+        <div class="form-submit-row">
+          <button type="submit" id="submitSignupBtn" class="btn btn-gold btn-submit-large">
+            <span class="btn-text">Submit Registration</span>
+            <i class="fa-solid fa-paper-plane btn-icon"></i>
+          </button>
+        </div>
+
+      </form>
+
+    </div>
+  </main>
+
+  <!-- ================= ADD ARN MODAL ================= -->
+  <div class="modal-overlay" id="addArnModal" role="dialog" aria-modal="true" aria-labelledby="addArnModalTitle">
+    <div class="modal-card arn-modal-card">
+      <button type="button" class="modal-close-btn" id="closeAddArnModalBtn" aria-label="Close Modal">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div class="modal-header">
+        <div class="modal-icon-wrap" style="background: rgba(253, 184, 19, 0.15); color: #00234B;">
+          <i class="fa-solid fa-id-card"></i>
+        </div>
+        <div>
+          <h2 class="modal-title" id="addArnModalTitle">Add Additional ARN</h2>
+          <span class="modal-subtitle">Enter details and platform credentials for another ARN</span>
+        </div>
+      </div>
+
+      <div class="modal-body arn-modal-body">
+        
+        <!-- ARN Base Details -->
+        <div class="form-grid-3">
+          <div class="form-field">
+            <label class="form-label">ARN No <span class="required">*</span></label>
+            <input type="text" id="modal_arn_no" class="form-input uppercase" placeholder="e.g. ARN-54321" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">EUIN <span class="required">*</span></label>
+            <input type="text" id="modal_arn_euin" class="form-input uppercase" placeholder="e.g. E123456" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">Company Name</label>
+            <input type="text" id="modal_arn_company" class="form-input" placeholder="Company Name" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">From Date</label>
+            <input type="date" id="modal_arn_from" class="form-input date-input" />
+          </div>
+          <div class="form-field">
+            <label class="form-label">To Date</label>
+            <input type="date" id="modal_arn_to" class="form-input date-input" />
+          </div>
+        </div>
+
+        <!-- NSE Credentials for this ARN -->
+        <div class="credential-box" style="margin-top: 14px;">
+          <h3 class="credential-box-title"><i class="fa-solid fa-chart-line"></i> NSE API Credentials</h3>
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label class="form-label">Login User ID</label>
+              <input type="text" id="modal_nse_user" class="form-input" placeholder="Login User ID" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">Member Code</label>
+              <input type="text" id="modal_nse_code" class="form-input" placeholder="e.g. MEMBER01" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">API Secret</label>
+              <input type="password" id="modal_nse_secret" class="form-input" placeholder="API Secret" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">Member License Key</label>
+              <input type="password" id="modal_nse_key" class="form-input" placeholder="License Key" />
+            </div>
+          </div>
+        </div>
+
+        <!-- BSE MFD Credentials for this ARN -->
+        <div class="credential-box" style="margin-top: 14px;">
+          <h3 class="credential-box-title"><i class="fa-solid fa-building-columns"></i> BSE MFD Credentials</h3>
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label class="form-label">BSE Username</label>
+              <input type="text" id="modal_bse_user" class="form-input" placeholder="BSE Username" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">BSE MemberID</label>
+              <input type="text" id="modal_bse_member" class="form-input" placeholder="BSE MemberID" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">BSE Password</label>
+              <input type="password" id="modal_bse_pass" class="form-input" placeholder="BSE Password" />
+            </div>
+          </div>
+        </div>
+
+        <!-- CAMS FundsNet & Edge360 Credentials -->
+        <div class="credential-box" style="margin-top: 14px;">
+          <h3 class="credential-box-title"><i class="fa-solid fa-shield-halved"></i> CAMS FundsNet &amp; Edge360</h3>
+          <div class="form-grid-3">
+            <div class="form-field">
+              <label class="form-label">FundsNet Login ID</label>
+              <input type="text" id="modal_fundsnet_id" class="form-input" placeholder="FundsNet Login ID" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">FundsNet Password</label>
+              <input type="password" id="modal_fundsnet_pass" class="form-input" placeholder="FundsNet Password" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">Edge360 Login ID</label>
+              <input type="text" id="modal_edge_id" class="form-input" placeholder="Edge360 Login ID" />
+            </div>
+            <div class="form-field">
+              <label class="form-label">Edge360 Password</label>
+              <input type="password" id="modal_edge_pass" class="form-input" placeholder="Edge360 Password" />
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer arn-modal-footer">
+        <button type="button" class="btn btn-outline-navy" id="cancelAddArnBtn">Cancel</button>
+        <button type="button" class="btn btn-gold" id="saveAddArnBtn">
+          <i class="fa-solid fa-check"></i>
+          <span>Save ARN</span>
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="signup-footer">
+    <div class="container">
+      <p>&copy; 2026 Wealth Spaze — Powered by Aarixa Innovix Private Limited. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script type="module" src="signup.js"></script>
+</body>
+</html>
