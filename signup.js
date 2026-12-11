@@ -3,12 +3,15 @@
  * Powered by Aarixa Innovix Private Limited
  */
 
+import { initDemoBookingModal } from './demo-modal.js';
+
 document.addEventListener('DOMContentLoaded', () => {
   initLogoUpload();
   initPasswordToggles();
   initAddArnModal();
   initDraftPersistence();
   initSignupForm();
+  initDemoBookingModal();
 });
 
 // Configure backend API endpoint with automatic localhost / production detection

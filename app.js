@@ -1,13 +1,25 @@
 /**
- * WEALTH SPAZE — Interactive Platform Logic
+ * WEALTH SPAZE â€” Interactive Platform Logic
  * Powered by AARIXA INNOVIX PVT LTD
  */
+
+import { initDemoBookingModal } from './demo-modal.js';
 
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initFraudAlertModal();
   initLegalModals();
   initContactForm();
+  initDemoBookingModal();
+
+  const modalParam = new URLSearchParams(window.location.search).get('modal');
+  if (modalParam && ['termsModal', 'privacyModal', 'disclaimerModal'].includes(modalParam)) {
+    const targetModal = document.getElementById(modalParam);
+    if (targetModal) {
+      targetModal.classList.add('active');
+      document.body.classList.add('modal-open');
+    }
+  }
 });
 
 /* ================= 1. FRAUD, PHISHING & IMPERSONATION POPUP MODAL (NEW VISITORS ONLY) ================= */
@@ -218,4 +230,3 @@ function initContactForm() {
     }, 900);
   });
 }
-

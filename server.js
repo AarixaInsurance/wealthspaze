@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
 import nodemailer from 'nodemailer';
+import { google } from 'googleapis';
+import crypto from 'crypto';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -298,29 +300,15 @@ app.post('/api/signup', upload.single('logo'), async (req, res) => {
       }
     }
 
-    // SMTP Configuration check
-    const smtpUser = process.env.SMTP_USER;
-    const smtpPass = process.env.SMTP_PASSWORD;
-    const recipientEmail = process.env.SIGNUP_NOTIFICATION_EMAIL || smtpUser;
-
-    if (!smtpUser || !smtpPass) {
+    // SMTP Configuration check & Transporter
+    const { smtpUser, recipientEmail, transporter } = getSmtpTransporter();
+    if (!transporter) {
       console.warn('[WealthSpaze] SMTP_USER or SMTP_PASSWORD not set in wealthspaze/.env');
       return res.status(500).json({
         status: 0,
         message: 'SMTP credentials are not configured in wealthspaze/.env. Please configure SMTP_USER and SMTP_PASSWORD.'
       });
     }
-
-    // Setup Nodemailer Transporter
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_SERVER || 'smtp.gmail.com',
-      port: parseInt(process.env.SMTP_PORT, 10) || 465,
-      secure: process.env.SMTP_SECURE !== 'false',
-      auth: {
-        user: smtpUser,
-        pass: smtpPass
-      }
-    });
 
     // Prepare attachments
     const attachments = [];
@@ -353,6 +341,381 @@ app.post('/api/signup', upload.single('logo'), async (req, res) => {
     return res.status(500).json({
       status: 0,
       message: 'Failed to send sign-up email: ' + err.message
+    });
+  }
+});
+
+/**
+ * Shared Nodemailer SMTP transporter factory using wealthspaze/.env
+ */
+function getSmtpTransporter() {
+  const smtpUser = process.env.SMTP_USER;
+  const smtpPass = process.env.SMTP_PASSWORD;
+  const recipientEmail = process.env.SIGNUP_NOTIFICATION_EMAIL || smtpUser;
+
+  if (!smtpUser || !smtpPass) {
+    return { smtpUser, recipientEmail, transporter: null };
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: process.env.SMTP_SERVER || 'smtp.gmail.com',
+    port: parseInt(process.env.SMTP_PORT, 10) || 465,
+    secure: process.env.SMTP_SECURE !== 'false',
+    auth: {
+      user: smtpUser,
+      pass: smtpPass
+    }
+  });
+
+  return { smtpUser, recipientEmail, transporter };
+}
+
+/* ================= DEMO BOOKING & GOOGLE CALENDAR (DYNAMIC MEET LINK) ================= */
+const DEMO_TIMEZONE = 'Asia/Kolkata';
+const DEMO_DURATION_MINUTES = 30;
+const DEMO_SLOTS = [
+  { time: '10:00', label: '10:00 AM' },
+  { time: '11:00', label: '11:00 AM' },
+  { time: '12:00', label: '12:00 PM' },
+  { time: '14:00', label: '02:00 PM' },
+  { time: '15:00', label: '03:00 PM' },
+  { time: '16:00', label: '04:00 PM' },
+  { time: '17:00', label: '05:00 PM' }
+];
+
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function isValidDateStr(dateStr) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+  const [y, m, d] = dateStr.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+
+function getIstDateParts(date = new Date()) {
+  const istStr = date.toLocaleString('en-CA', { timeZone: DEMO_TIMEZONE, hour12: false });
+  // Format from en-CA: "YYYY-MM-DD, HH:MM:SS"
+  const [datePart, timePart] = istStr.split(', ');
+  const [hour, minute] = timePart.split(':').map(Number);
+  return { datePart, minutesSinceMidnight: hour * 60 + minute };
+}
+
+function getDayOfWeekIst(dateStr) {
+  return new Date(`${dateStr}T00:00:00+05:30`).getUTCDay();
+}
+
+function buildSlotWindow(dateStr, timeStr) {
+  const start = new Date(`${dateStr}T${timeStr}:00+05:30`);
+  const end = new Date(start.getTime() + DEMO_DURATION_MINUTES * 60 * 1000);
+  return { start, end };
+}
+
+function getGoogleCalendarClient() {
+  const clientId = process.env.GOOGLE_CLIENT_ID;
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const redirectUri = process.env.GOOGLE_REDIRECT_URI || 'https://developers.google.com/oauthplayground';
+  const refreshToken = process.env.GOOGLE_REFRESH_TOKEN;
+
+  if (!clientId || !clientSecret || !refreshToken) {
+    return null;
+  }
+
+  const oauth2Client = new google.auth.OAuth2(clientId, clientSecret, redirectUri);
+  oauth2Client.setCredentials({ refresh_token: refreshToken });
+  return google.calendar({ version: 'v3', auth: oauth2Client });
+}
+
+async function getBusyWindowsForDate(calendar, dateStr) {
+  const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary';
+  const dayStart = new Date(`${dateStr}T00:00:00+05:30`).toISOString();
+  const dayEnd = new Date(`${dateStr}T23:59:59+05:30`).toISOString();
+
+  const fbRes = await calendar.freebusy.query({
+    requestBody: {
+      timeMin: dayStart,
+      timeMax: dayEnd,
+      timeZone: DEMO_TIMEZONE,
+      items: [{ id: calendarId }]
+    }
+  });
+
+  const busyList = fbRes.data.calendars?.[calendarId]?.busy || [];
+  return busyList.map((b) => ({
+    start: new Date(b.start).getTime(),
+    end: new Date(b.end).getTime()
+  }));
+}
+
+function formatReadableDate(dateStr) {
+  return new Date(`${dateStr}T00:00:00+05:30`).toLocaleDateString('en-IN', {
+    timeZone: DEMO_TIMEZONE,
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric'
+  });
+}
+
+function buildDemoClientEmailHtml({ name, dateLabel, timeLabel, meetLink }) {
+  const safeName = escapeHtml(name);
+  const safeDate = escapeHtml(dateLabel);
+  const safeTime = escapeHtml(timeLabel);
+  const safeMeet = escapeHtml(meetLink);
+
+  return `
+  <!DOCTYPE html>
+  <html>
+  <head><meta charset="utf-8" /></head>
+  <body style="margin:0; padding:20px; background:#F1F5F9; font-family:'Segoe UI', Arial, sans-serif;">
+    <div style="max-width:600px; margin:0 auto; background:#FFFFFF; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0; box-shadow:0 4px 18px rgba(0,35,75,0.08);">
+      <div style="background:linear-gradient(135deg,#00234B 0%,#003B7A 100%); padding:24px 28px; color:#FFFFFF;">
+        <h1 style="margin:0; font-size:20px; font-weight:700;">Wealth Spaze — Demo Confirmed</h1>
+        <p style="margin:6px 0 0; font-size:13px; color:#FDB813;">Your live platform walkthrough is scheduled.</p>
+      </div>
+      <div style="padding:26px 28px; color:#0F172A; font-size:14px; line-height:1.6;">
+        <p style="margin-top:0;">Hi <strong>${safeName}</strong>,</p>
+        <p>Thank you for booking a demo with <strong>Wealth Spaze</strong> (Aarixa Innovix Pvt. Ltd.). Here are your meeting details:</p>
+        <div style="background:#F8FAFC; border:1px solid #E2E8F0; border-radius:8px; padding:16px 18px; margin:18px 0;">
+          <p style="margin:0 0 8px;"><strong>Date:</strong> ${safeDate}</p>
+          <p style="margin:0 0 8px;"><strong>Time:</strong> ${safeTime} IST (${DEMO_DURATION_MINUTES} mins)</p>
+          <p style="margin:0;"><strong>Google Meet Link:</strong> <a href="${safeMeet}" style="color:#2563EB; word-break:break-all;">${safeMeet}</a></p>
+        </div>
+        <div style="text-align:center; margin:24px 0;">
+          <a href="${safeMeet}" style="display:inline-block; background:#FDB813; color:#00234B; font-weight:700; text-decoration:none; padding:12px 26px; border-radius:8px; font-size:14px;">Join Google Meet</a>
+        </div>
+        <p style="font-size:12px; color:#64748B; margin-bottom:0;">Need to reschedule? Reply to this email or contact us at <a href="mailto:sales@wealthspaze.com" style="color:#2563EB;">sales@wealthspaze.com</a>.</p>
+      </div>
+    </div>
+  </body>
+  </html>`;
+}
+
+function buildDemoTeamEmailHtml({ name, email, phone, role, notes, dateLabel, timeLabel, meetLink }) {
+  return `
+  <!DOCTYPE html>
+  <html>
+  <head><meta charset="utf-8" /></head>
+  <body style="margin:0; padding:20px; background:#F1F5F9; font-family:'Segoe UI', Arial, sans-serif;">
+    <div style="max-width:620px; margin:0 auto; background:#FFFFFF; border-radius:12px; overflow:hidden; border:1px solid #E2E8F0;">
+      <div style="background:#00234B; padding:20px 26px; color:#FFFFFF;">
+        <h1 style="margin:0; font-size:19px;">New Demo Booking — Wealth Spaze</h1>
+        <p style="margin:4px 0 0; font-size:13px; color:#FDB813;">${escapeHtml(dateLabel)} at ${escapeHtml(timeLabel)} IST</p>
+      </div>
+      <div style="padding:22px 26px; font-size:14px; color:#0F172A;">
+        <table style="width:100%; border-collapse:collapse;">
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600; width:34%; border-bottom:1px solid #E2E8F0;">Client Name</td><td style="padding:8px 12px; border-bottom:1px solid #E2E8F0;">${escapeHtml(name)}</td></tr>
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600; border-bottom:1px solid #E2E8F0;">Email</td><td style="padding:8px 12px; border-bottom:1px solid #E2E8F0;"><a href="mailto:${escapeHtml(email)}">${escapeHtml(email)}</a></td></tr>
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600; border-bottom:1px solid #E2E8F0;">Phone / WhatsApp</td><td style="padding:8px 12px; border-bottom:1px solid #E2E8F0;">${escapeHtml(phone)}</td></tr>
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600; border-bottom:1px solid #E2E8F0;">Category</td><td style="padding:8px 12px; border-bottom:1px solid #E2E8F0;">${escapeHtml(role || 'Not specified')}</td></tr>
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600; border-bottom:1px solid #E2E8F0;">Date &amp; Time</td><td style="padding:8px 12px; border-bottom:1px solid #E2E8F0;">${escapeHtml(dateLabel)} • ${escapeHtml(timeLabel)} IST</td></tr>
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600; border-bottom:1px solid #E2E8F0;">Google Meet</td><td style="padding:8px 12px; border-bottom:1px solid #E2E8F0;"><a href="${escapeHtml(meetLink)}">${escapeHtml(meetLink)}</a></td></tr>
+          <tr><td style="padding:8px 12px; background:#F8FAFC; font-weight:600;">Notes</td><td style="padding:8px 12px;">${escapeHtml(notes || 'None')}</td></tr>
+        </table>
+      </div>
+    </div>
+  </body>
+  </html>`;
+}
+
+/**
+ * Available Demo Slots Endpoint
+ * GET /api/demo-slots?date=YYYY-MM-DD
+ */
+app.get('/api/demo-slots', async (req, res) => {
+  try {
+    const dateStr = String(req.query.date || '').trim();
+    if (!isValidDateStr(dateStr)) {
+      return res.status(400).json({ status: 0, message: 'Invalid date format. Use YYYY-MM-DD.' });
+    }
+
+    const istNow = getIstDateParts();
+    if (dateStr < istNow.datePart) {
+      return res.status(400).json({ status: 0, message: 'Cannot book a demo in the past.' });
+    }
+
+    // Sunday (0) closed
+    if (getDayOfWeekIst(dateStr) === 0) {
+      return res.status(200).json({ status: 1, date: dateStr, slots: [], message: 'Demos are available Monday to Saturday.' });
+    }
+
+    let busyWindows = [];
+    let calendarConfigured = false;
+    const calendar = getGoogleCalendarClient();
+    if (calendar) {
+      calendarConfigured = true;
+      try {
+        busyWindows = await getBusyWindowsForDate(calendar, dateStr);
+      } catch (calErr) {
+        console.warn('[WealthSpaze] Google Calendar freebusy check failed:', calErr.message);
+      }
+    }
+
+    const slots = DEMO_SLOTS.map((slot) => {
+      const [h, m] = slot.time.split(':').map(Number);
+      const slotMinutes = h * 60 + m;
+      const isPastToday = dateStr === istNow.datePart && slotMinutes <= istNow.minutesSinceMidnight + 30;
+      const { start, end } = buildSlotWindow(dateStr, slot.time);
+      const isBusy = busyWindows.some((b) => start.getTime() < b.end && end.getTime() > b.start);
+
+      return {
+        time: slot.time,
+        label: slot.label,
+        available: !isPastToday && !isBusy
+      };
+    });
+
+    return res.status(200).json({ status: 1, date: dateStr, calendarConfigured, slots });
+  } catch (err) {
+    console.error('[WealthSpaze] Error fetching demo slots:', err);
+    return res.status(500).json({ status: 0, message: 'Failed to load available time slots.' });
+  }
+});
+
+/**
+ * Book Demo Endpoint (Google Calendar + Dynamic Meet Link + SMTP Email)
+ * POST /api/book-demo
+ */
+app.post('/api/book-demo', async (req, res) => {
+  try {
+    const { name, email, phone, role, notes, date, time } = req.body || {};
+
+    if (!name || !email || !phone || !date || !time) {
+      return res.status(400).json({
+        status: 0,
+        message: 'Please provide name, email, phone, date, and time.'
+      });
+    }
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(String(email).trim())) {
+      return res.status(400).json({ status: 0, message: 'Please provide a valid email address.' });
+    }
+
+    const dateStr = String(date).trim();
+    const timeStr = String(time).trim();
+    const slotObj = DEMO_SLOTS.find((s) => s.time === timeStr);
+
+    if (!isValidDateStr(dateStr) || !slotObj) {
+      return res.status(400).json({ status: 0, message: 'Invalid demo date or time slot.' });
+    }
+
+    const istNow = getIstDateParts();
+    const [h, m] = timeStr.split(':').map(Number);
+    if (dateStr < istNow.datePart || getDayOfWeekIst(dateStr) === 0 || (dateStr === istNow.datePart && h * 60 + m <= istNow.minutesSinceMidnight + 30)) {
+      return res.status(400).json({ status: 0, message: 'Selected date or time slot is no longer available.' });
+    }
+
+    const calendar = getGoogleCalendarClient();
+    if (!calendar) {
+      return res.status(500).json({
+        status: 0,
+        message: 'Google Calendar API credentials (GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GOOGLE_REFRESH_TOKEN) are not configured in wealthspaze/.env.'
+      });
+    }
+
+    const { smtpUser, recipientEmail, transporter } = getSmtpTransporter();
+    if (!transporter) {
+      return res.status(500).json({
+        status: 0,
+        message: 'SMTP credentials are not configured in wealthspaze/.env.'
+      });
+    }
+
+    const { start, end } = buildSlotWindow(dateStr, timeStr);
+    const busyWindows = await getBusyWindowsForDate(calendar, dateStr);
+    const conflict = busyWindows.some((b) => start.getTime() < b.end && end.getTime() > b.start);
+    if (conflict) {
+      return res.status(409).json({
+        status: 0,
+        message: 'That time slot was just booked. Please select another time.'
+      });
+    }
+
+    const calendarId = process.env.GOOGLE_CALENDAR_ID || 'primary';
+    const eventRes = await calendar.events.insert({
+      calendarId,
+      conferenceDataVersion: 1,
+      sendUpdates: 'none',
+      requestBody: {
+        summary: `Wealth Spaze Demo — ${String(name).trim()}`,
+        description: [
+          `Client: ${String(name).trim()}`,
+          `Email: ${String(email).trim()}`,
+          `Phone: ${String(phone).trim()}`,
+          role ? `Category: ${String(role).trim()}` : null,
+          notes ? `Notes: ${String(notes).trim()}` : null
+        ].filter(Boolean).join('\n'),
+        start: { dateTime: start.toISOString(), timeZone: DEMO_TIMEZONE },
+        end: { dateTime: end.toISOString(), timeZone: DEMO_TIMEZONE },
+        attendees: [{ email: String(email).trim(), displayName: String(name).trim() }],
+        conferenceData: {
+          createRequest: {
+            requestId: crypto.randomUUID(),
+            conferenceSolutionKey: { type: 'hangoutsMeet' }
+          }
+        }
+      }
+    });
+
+    const meetLink =
+      eventRes.data.hangoutLink ||
+      eventRes.data.conferenceData?.entryPoints?.find((ep) => ep.entryPointType === 'video')?.uri ||
+      '';
+
+    if (!meetLink) {
+      return res.status(500).json({
+        status: 0,
+        message: 'Calendar event was created, but Google Meet link could not be generated. Check Google Calendar account permissions.'
+      });
+    }
+
+    const dateLabel = formatReadableDate(dateStr);
+    const timeLabel = slotObj.label;
+    const sender = `"${process.env.SMTP_SENDER_NAME || 'Wealth Spaze'}" <${process.env.SMTP_SENDER_EMAIL || smtpUser}>`;
+
+    await Promise.all([
+      transporter.sendMail({
+        from: sender,
+        to: String(email).trim(),
+        subject: `Wealth Spaze Demo Confirmed — ${dateLabel} at ${timeLabel} IST`,
+        html: buildDemoClientEmailHtml({ name: name.trim(), dateLabel, timeLabel, meetLink })
+      }),
+      transporter.sendMail({
+        from: sender,
+        to: recipientEmail,
+        subject: `[Wealth Spaze] New Demo Booked — ${name.trim()} (${dateStr} ${timeLabel})`,
+        html: buildDemoTeamEmailHtml({
+          name: name.trim(),
+          email: email.trim(),
+          phone: phone.trim(),
+          role,
+          notes,
+          dateLabel,
+          timeLabel,
+          meetLink
+        })
+      })
+    ]);
+
+    return res.status(200).json({
+      status: 1,
+      message: `Demo booked for ${dateLabel} at ${timeLabel} IST! Confirmation and Google Meet link sent to ${email.trim()}.`,
+      meetLink,
+      dateLabel,
+      timeLabel
+    });
+  } catch (err) {
+    console.error('[WealthSpaze] Error booking demo:', err);
+    return res.status(500).json({
+      status: 0,
+      message: 'Failed to book demo: ' + err.message
     });
   }
 });

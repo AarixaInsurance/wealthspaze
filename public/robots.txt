@@ -1,0 +1,17 @@
+User-agent: *
+Allow: /
+
+# Allow live AI search retrieval bots for GEO / AI Overviews
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+Sitemap: https://wealthspaze.com/sitemap.xml

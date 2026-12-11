@@ -1286,8 +1286,15 @@ h1, h2, h3, h4, h5, h6 {
   border: 1px solid #A7F3D0;
 }
 
-.form-feedback.hidden {
-  display: none;
+.form-feedback.error {
+  background: #FEF2F2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
+}
+
+.form-feedback.hidden,
+.hidden {
+  display: none !important;
 }
 
 /* ================= CORPORATE FOOTER (#00234B) ================= */
@@ -1637,4 +1644,240 @@ h1, h2, h3, h4, h5, h6 {
   .modal-footer {
     padding: 14px 22px 18px;
   }
+}
+
+/* ================= DEMO BOOKING MODAL ================= */
+.demo-modal-card {
+  max-width: 640px;
+}
+
+.demo-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-height: 74vh;
+}
+
+.demo-step-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.demo-step-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: var(--color-navy-dark);
+}
+
+.demo-step-badge {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--color-navy-dark);
+  color: var(--color-gold-primary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.demo-calendar-box {
+  background: #F8FAFC;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+}
+
+.demo-cal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--color-navy-dark);
+  font-size: 0.96rem;
+}
+
+.demo-cal-nav {
+  width: 32px;
+  height: 32px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border-subtle);
+  background: #FFFFFF;
+  color: var(--color-navy-dark);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+
+.demo-cal-nav:hover:not(:disabled) {
+  background: var(--color-navy-dark);
+  color: #FFFFFF;
+}
+
+.demo-cal-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.demo-cal-weekdays,
+.demo-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  text-align: center;
+}
+
+.demo-cal-weekdays {
+  margin-bottom: 6px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #64748B;
+  text-transform: uppercase;
+}
+
+.demo-cal-day {
+  height: 36px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: #FFFFFF;
+  color: #0F172A;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.demo-cal-day:hover:not(:disabled) {
+  border-color: var(--color-navy-dark);
+  background: #EFF6FF;
+}
+
+.demo-cal-day.today {
+  border-color: var(--color-gold-primary);
+}
+
+.demo-cal-day.selected {
+  background: var(--color-navy-dark);
+  color: #FFFFFF;
+  border-color: var(--color-navy-dark);
+}
+
+.demo-cal-day:disabled {
+  background: transparent;
+  color: #CBD5E1;
+  cursor: not-allowed;
+}
+
+.demo-cal-empty {
+  height: 36px;
+}
+
+.demo-time-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+  gap: 8px;
+}
+
+.demo-time-btn {
+  padding: 9px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--color-border-subtle);
+  background: #FFFFFF;
+  color: var(--color-navy-dark);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.demo-time-btn:hover:not(:disabled) {
+  border-color: var(--color-navy-dark);
+  background: #EFF6FF;
+}
+
+.demo-time-btn.selected {
+  background: var(--color-gold-primary);
+  color: var(--color-navy-dark);
+  border-color: var(--color-gold-primary);
+  font-weight: 700;
+}
+
+.demo-time-btn:disabled {
+  background: #F1F5F9;
+  color: #94A3B8;
+  text-decoration: line-through;
+  cursor: not-allowed;
+}
+
+.demo-booking-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--color-border-subtle);
+}
+
+.demo-slots-status {
+  grid-column: 1 / -1;
+  font-size: 0.86rem;
+  color: #64748B;
+  padding: 6px 0;
+}
+
+.demo-meet-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 8px 14px;
+  background: #00234B;
+  color: #FDB813;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 0.85rem;
+}
+
+.demo-meet-badge:hover {
+  opacity: 0.92;
+}
+
+/* Highlighted Book a Demo CTA Buttons in Footer */
+.footer-demo-cta-item {
+  margin-top: 10px;
+}
+
+.footer-demo-cta-btn {
+  padding: 10px 18px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  border-radius: 8px;
+  box-shadow: 0 4px 14px rgba(253, 184, 19, 0.28);
+}
+
+.footer-bottom-demo-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: var(--color-gold-primary);
+  color: var(--color-navy-dark);
+  border: none;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.footer-bottom-demo-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 3px 10px rgba(253, 184, 19, 0.35);
 }
