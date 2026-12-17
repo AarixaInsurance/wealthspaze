@@ -14,6 +14,9 @@ Wealth Spaze is a cloud-based software platform and mobile app suite engineered 
 - Role-based access control and 256-bit SSL encryption
 - Dedicated partner onboarding and technical support
 
+## Presence Across India
+Serving Mutual Fund Distributors, Wealth Managers, and RIAs across India including Nagpur, Bangalore, Jalgaon, Chandrapur, Nashik, Ludhiana, Chandigarh, Aurangabad, Chennai, Hyderabad, Pune, Telangana, Delhi NCR, Amravati, Bilaspur, and Raipur.
+
 ## Company & Contact
 - **Company**: AARIXA INNOVIX PRIVATE LIMITED (CIN: U62091HR2026PTC140414 | GSTIN: 06ABECA6000E1ZC)
 - **Address**: 1116, 11th Floor, Tower B4, Spaze I-Tech Park, Sector 49, Gurugram, Haryana 122018, India

@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initLegalModals();
   initContactForm();
   initDemoBookingModal();
+  initIndiaPresenceMap();
 
   const modalParam = new URLSearchParams(window.location.search).get('modal');
   if (modalParam && ['termsModal', 'privacyModal', 'disclaimerModal'].includes(modalParam)) {
@@ -228,5 +229,24 @@ function initContactForm() {
 
       form.reset();
     }, 900);
+  });
+}
+
+/* ================= 5. PAN-INDIA PRESENCE MAP INTERACTION ================= */
+function initIndiaPresenceMap() {
+  const tooltip = document.getElementById('indiaMapTooltip');
+  const pins = document.querySelectorAll('.map-pin[data-city]');
+  const items = document.querySelectorAll('.presence-city-item[data-city]');
+  if (!tooltip || !pins.length || !items.length) return;
+
+  const setActiveCity = (city) => {
+    tooltip.innerHTML = `Active Hub: <span>${city}</span>`;
+    pins.forEach((p) => p.classList.toggle('active', p.dataset.city === city));
+    items.forEach((el) => el.classList.toggle('active', el.dataset.city === city));
+  };
+
+  [...pins, ...items].forEach((el) => {
+    el.addEventListener('mouseenter', () => setActiveCity(el.dataset.city));
+    el.addEventListener('click', () => setActiveCity(el.dataset.city));
   });
 }

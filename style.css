@@ -876,6 +876,169 @@ h1, h2, h3, h4, h5, h6 {
   margin: 0;
 }
 
+/* Pan-India Presence Map */
+.india-presence-wrap {
+  margin-top: 32px;
+  padding-top: 30px;
+  border-top: 1px solid var(--color-border);
+}
+
+.india-presence-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 28px;
+  align-items: center;
+  margin-top: 20px;
+}
+
+.india-map-panel {
+  position: relative;
+  background: linear-gradient(155deg, #F3F7FC 0%, #E7EFF9 100%);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.india-map-svg {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+}
+
+.india-map-tooltip {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  background: var(--color-navy-dark);
+  color: #FFFFFF;
+  border: 1px solid var(--color-gold-primary);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-sm);
+  pointer-events: none;
+}
+
+.india-map-tooltip span {
+  color: var(--color-gold-primary);
+}
+
+@keyframes goldPulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.78;
+  }
+  70% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+.map-pin {
+  cursor: pointer;
+}
+
+.map-pin-glow {
+  fill: var(--color-gold-primary);
+  opacity: 0.35;
+}
+
+.map-pin-pulse {
+  fill: var(--color-gold-primary);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: goldPulse 2.4s ease-out infinite;
+}
+
+.map-pin-core {
+  fill: var(--color-gold-primary);
+  stroke: #FFFFFF;
+  stroke-width: 1.8;
+  transition: transform 0.2s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.map-pin:hover .map-pin-core,
+.map-pin.active .map-pin-core {
+  transform: scale(1.45);
+}
+
+.presence-cities-title {
+  font-size: 1.18rem;
+  color: var(--color-navy-dark);
+  margin-bottom: 10px;
+}
+
+.presence-cities-desc {
+  font-size: 0.94rem;
+  color: var(--color-text-muted);
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.presence-city-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.presence-city-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #F8FAFD;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-navy-dark);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.presence-city-item:hover,
+.presence-city-item.active {
+  background: var(--color-navy-dark);
+  color: #FFFFFF;
+  border-color: var(--color-gold-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.presence-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-gold-primary);
+  box-shadow: 0 0 8px rgba(253, 184, 19, 0.85);
+  flex-shrink: 0;
+}
+
+@media (max-width: 900px) {
+  .india-presence-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 520px) {
+  .presence-city-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ================= PLATFORM & SERVICES (CLASSIC WHITE) ================= */
 .section-services-grid {
   padding: 68px 0;
