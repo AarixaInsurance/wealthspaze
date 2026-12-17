@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Your Thoughts About Wealth Spaze</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="thoughts-pages.css" />
+</head>
+
+<body class="ws-portal-body">
+  <header class="ws-portal-header">
+    <div class="ws-portal-header-inner">
+      <a href="/" class="ws-portal-brand">
+        <span class="ws-portal-brand-mark">WS</span>
+        <span>
+          <span class="ws-portal-brand-title">Wealth Spaze</span>
+          <span class="ws-portal-brand-sub">Powered by AARIXA INNOVIX PVT. LTD.</span>
+        </span>
+      </a>
+      <span class="ws-portal-badge"><i class="fa-solid fa-comment-dots"></i> Event Feedback</span>
+    </div>
+  </header>
+
+  <main class="ws-portal-main ws-portal-main--narrow">
+    <div class="ws-card" id="thoughtsFormCard">
+      <div class="ws-card-banner">
+        <h1>Your Thoughts About Wealth Spaze</h1>
+        <p>We value your perspective. Share your feedback and insights with our team.</p>
+      </div>
+
+      <div class="ws-card-body">
+        <div id="thoughtsAlert" class="ws-alert ws-hidden" role="alert"></div>
+
+        <form id="thoughtsForm">
+          <div class="ws-section-label">
+            <i class="fa-solid fa-id-card"></i>
+            <span>Mandatory Details</span>
+          </div>
+
+          <div class="ws-form-grid">
+            <div class="ws-form-group">
+              <label for="eventName">Event Name <span class="ws-req">*</span></label>
+              <input type="text" id="eventName" name="eventName" class="ws-input"
+                placeholder="e.g., MFD Wealth Summit 2026" required />
+            </div>
+
+            <div class="ws-form-group">
+              <label for="eventDate">Date <span class="ws-req">*</span></label>
+              <input type="date" id="eventDate" name="date" class="ws-input" required />
+            </div>
+
+            <div class="ws-form-group">
+              <label for="respondentName">Name <span class="ws-req">*</span></label>
+              <input type="text" id="respondentName" name="name" class="ws-input"
+                placeholder="Enter your full name" required />
+            </div>
+
+            <div class="ws-form-group">
+              <label for="respondentPhone">Phone Number <span class="ws-req">*</span></label>
+              <input type="tel" id="respondentPhone" name="phone" class="ws-input"
+                placeholder="+91 98765 43210" required />
+            </div>
+
+            <div class="ws-form-group ws-form-group--full">
+              <label for="respondentEmail">Email <span class="ws-req">*</span></label>
+              <input type="email" id="respondentEmail" name="email" class="ws-input"
+                placeholder="you@example.com" required />
+            </div>
+          </div>
+
+          <div class="ws-section-label">
+            <i class="fa-solid fa-pen-to-square"></i>
+            <span>Your Thoughts</span>
+          </div>
+
+          <div id="dynamicQuestionsWrap" class="ws-form-grid">
+            <div class="ws-form-group ws-form-group--full">
+              <div class="ws-empty-state">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Loading questions...
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" id="thoughtsSubmitBtn" class="ws-btn ws-btn-gold" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Submit Your Thoughts</span>
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="ws-card ws-hidden" id="thoughtsSuccessCard">
+      <div class="ws-card-body" style="text-align: center; padding: 48px 28px;">
+        <div style="font-size: 3rem; color: var(--color-green); margin-bottom: 14px;">
+          <i class="fa-solid fa-circle-check"></i>
+        </div>
+        <h2 style="font-family: var(--font-heading); color: var(--color-navy-dark); margin-bottom: 8px;">
+          Thank You!
+        </h2>
+        <p id="thoughtsSuccessText" style="color: var(--color-text-muted); max-width: 460px; margin: 0 auto 24px;">
+          Your thoughts about Wealth Spaze have been recorded.
+        </p>
+        <button type="button" id="submitAnotherBtn" class="ws-btn ws-btn-navy">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span>Submit Another Response</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="ws-portal-footer">
+    © 2026 AARIXA INNOVIX PRIVATE LIMITED. Wealth Spaze™
+  </footer>
+
+  <script type="module" src="thoughts.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wealth Spaze — Scan to Share Your Thoughts</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="thoughts-pages.css" />
+</head>
+
+<body class="ws-portal-body">
+  <header class="ws-portal-header">
+    <div class="ws-portal-header-inner">
+      <a href="/" class="ws-portal-brand">
+        <span class="ws-portal-brand-mark">WS</span>
+        <span>
+          <span class="ws-portal-brand-title">Wealth Spaze</span>
+          <span class="ws-portal-brand-sub">Powered by AARIXA INNOVIX PVT. LTD.</span>
+        </span>
+      </a>
+      <span class="ws-portal-badge"><i class="fa-solid fa-qrcode"></i> Feedback QR</span>
+    </div>
+  </header>
+
+  <main class="ws-portal-main">
+    <div class="ws-card ws-qr-card">
+      <div class="ws-card-banner">
+        <h1>Share Your Thoughts About Wealth Spaze</h1>
+        <p>Scan this QR code with your phone camera to open the feedback form.</p>
+      </div>
+
+      <div class="ws-card-body">
+        <div id="qrAlert" class="ws-alert ws-alert-error ws-hidden" role="alert"></div>
+
+        <div class="ws-qr-frame">
+          <img id="qrCodeImg" alt="QR Code for Your Thoughts About Wealth Spaze" class="ws-hidden" />
+          <div id="qrLoading" style="padding: 80px 60px; color: var(--color-text-muted);">
+            <i class="fa-solid fa-spinner fa-spin"></i> Generating QR...
+          </div>
+        </div>
+
+        <div class="ws-qr-url-box">
+          <span id="qrTargetUrl">Loading link...</span>
+          <button type="button" id="copyQrUrlBtn" class="ws-btn ws-btn-outline" style="padding: 6px 12px; font-size: 0.8rem;">
+            <i class="fa-regular fa-copy"></i> Copy
+          </button>
+        </div>
+
+        <div class="ws-qr-actions">
+          <a id="downloadQrBtn" href="#" download="wealthspaze-thoughts-qr.png" class="ws-btn ws-btn-gold">
+            <i class="fa-solid fa-download"></i>
+            <span>Download PNG</span>
+          </a>
+          <button type="button" id="printQrBtn" class="ws-btn ws-btn-navy">
+            <i class="fa-solid fa-print"></i>
+            <span>Print Poster</span>
+          </button>
+          <a id="openFormLink" href="/thoughts" class="ws-btn ws-btn-outline">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            <span>Open Form</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="ws-portal-footer">
+    © 2026 AARIXA INNOVIX PRIVATE LIMITED. Wealth Spaze™
+  </footer>
+
+  <script type="module" src="thoughts-qr.js"></script>
+</body>
+
+</html>

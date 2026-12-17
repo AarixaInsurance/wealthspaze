@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wealth Spaze — Admin Portal</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="thoughts-pages.css" />
+</head>
+
+<body class="ws-portal-body">
+  <header class="ws-portal-header">
+    <div class="ws-portal-header-inner">
+      <a href="/" class="ws-portal-brand">
+        <span class="ws-portal-brand-mark">WS</span>
+        <span>
+          <span class="ws-portal-brand-title">Wealth Spaze</span>
+          <span class="ws-portal-brand-sub">Admin Portal</span>
+        </span>
+      </a>
+      <span class="ws-portal-badge"><i class="fa-solid fa-shield-halved"></i> Restricted Access</span>
+    </div>
+  </header>
+
+  <main class="ws-portal-main">
+    <!-- LOGIN SECTION -->
+    <section id="adminLoginSection" class="ws-login-wrap">
+      <div class="ws-card">
+        <div class="ws-card-banner">
+          <h1>Admin Sign In</h1>
+          <p>Manage "Your Thoughts About Wealth Spaze" questions and inspect responses.</p>
+        </div>
+        <div class="ws-card-body">
+          <div id="loginAlert" class="ws-alert ws-alert-error ws-hidden" role="alert"></div>
+          <form id="adminLoginForm">
+            <div class="ws-form-group" style="margin-bottom: 16px;">
+              <label for="adminUsername">Username <span class="ws-req">*</span></label>
+              <input type="text" id="adminUsername" class="ws-input" autocomplete="username" required />
+            </div>
+            <div class="ws-form-group" style="margin-bottom: 22px;">
+              <label for="adminPassword">Password <span class="ws-req">*</span></label>
+              <div class="ws-password-wrap">
+                <input type="password" id="adminPassword" class="ws-input" autocomplete="current-password" required />
+                <button type="button" id="togglePasswordBtn" class="ws-password-toggle" aria-label="Show password">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+              </div>
+            </div>
+            <button type="submit" id="loginSubmitBtn" class="ws-btn ws-btn-gold" style="width: 100%;">
+              <i class="fa-solid fa-right-to-bracket"></i>
+              <span>Sign In</span>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- DASHBOARD SECTION -->
+    <section id="adminDashboardSection" class="ws-hidden">
+      <div class="ws-admin-topbar">
+        <div>
+          <h1 style="font-family: var(--font-heading); font-size: 1.55rem; color: var(--color-navy-dark);">
+            Thoughts &amp; Feedback Dashboard
+          </h1>
+          <p style="font-size: 0.88rem; color: var(--color-text-muted);">
+            Signed in as <strong id="adminUserLabel">Admin</strong>
+          </p>
+        </div>
+        <div class="ws-admin-actions">
+          <a href="/thoughts" target="_blank" rel="noopener noreferrer" class="ws-btn ws-btn-outline">
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open Form
+          </a>
+          <a href="/thoughts-qr" target="_blank" rel="noopener noreferrer" class="ws-btn ws-btn-outline">
+            <i class="fa-solid fa-qrcode"></i> View QR Page
+          </a>
+          <button type="button" id="refreshDashBtn" class="ws-btn ws-btn-navy">
+            <i class="fa-solid fa-rotate"></i> Refresh
+          </button>
+          <button type="button" id="logoutBtn" class="ws-btn ws-btn-outline">
+            <i class="fa-solid fa-right-from-bracket"></i> Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="ws-stats-grid">
+        <div class="ws-stat-card">
+          <div class="ws-stat-label">Total Responses</div>
+          <div class="ws-stat-value" id="statTotalResponses">0</div>
+        </div>
+        <div class="ws-stat-card">
+          <div class="ws-stat-label">Unique Events</div>
+          <div class="ws-stat-value" id="statUniqueEvents">0</div>
+        </div>
+        <div class="ws-stat-card">
+          <div class="ws-stat-label">Active Questions</div>
+          <div class="ws-stat-value" id="statActiveQuestions">0</div>
+        </div>
+        <div class="ws-stat-card">
+          <div class="ws-stat-label">Latest Submission</div>
+          <div class="ws-stat-value" id="statLatestDate" style="font-size: 1.15rem; margin-top: 12px;">—</div>
+        </div>
+      </div>
+
+      <div id="dashAlert" class="ws-alert ws-hidden" role="alert"></div>
+
+      <!-- Tabs -->
+      <div class="ws-tabs" role="tablist">
+        <button type="button" class="ws-tab-btn active" data-tab="responsesTab">
+          <i class="fa-solid fa-table-list"></i> Responses
+        </button>
+        <button type="button" class="ws-tab-btn" data-tab="questionsTab">
+          <i class="fa-solid fa-list-check"></i> Manage Questions
+        </button>
+      </div>
+
+      <!-- TAB 1: RESPONSES -->
+      <div id="responsesTab" class="ws-card">
+        <div class="ws-card-body">
+          <div class="ws-filter-bar">
+            <input type="text" id="responseSearchInput" class="ws-input"
+              placeholder="Search by name, email, phone, or event..." />
+            <select id="eventFilterSelect" class="ws-select">
+              <option value="">All Events</option>
+            </select>
+            <button type="button" id="exportCsvBtn" class="ws-btn ws-btn-outline">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+
+          <div id="responsesEmpty" class="ws-empty-state ws-hidden">
+            <i class="fa-regular fa-inbox"></i>
+            No responses found matching your filter.
+          </div>
+
+          <div class="ws-table-wrap" id="responsesTableWrap">
+            <table class="ws-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Date</th>
+                  <th>Event Name</th>
+                  <th>Name</th>
+                  <th>Phone</th>
+                  <th>Email</th>
+                  <th>Answers</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="responsesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: MANAGE QUESTIONS -->
+      <div id="questionsTab" class="ws-card ws-hidden">
+        <div class="ws-card-body">
+          <div class="ws-alert ws-alert-info">
+            <i class="fa-solid fa-circle-info"></i>
+            <span>
+              <strong>Mandatory fields always shown first:</strong> Event Name, Date, Name, Phone Number, and Email.
+              Questions added below appear as text fields after the mandatory details. Removing a question preserves all
+              previous responses.
+            </span>
+          </div>
+
+          <form id="addQuestionForm" style="margin-bottom: 28px;">
+            <div class="ws-section-label">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>Add New Question</span>
+            </div>
+            <div class="ws-form-grid">
+              <div class="ws-form-group ws-form-group--full">
+                <label for="newQuestionText">Question Prompt <span class="ws-req">*</span></label>
+                <input type="text" id="newQuestionText" class="ws-input"
+                  placeholder="e.g., What feature of Wealth Spaze stood out the most to you?" required />
+              </div>
+              <div class="ws-form-group">
+                <label for="newQuestionPlaceholder">Placeholder Hint (optional)</label>
+                <input type="text" id="newQuestionPlaceholder" class="ws-input"
+                  placeholder="e.g., Share your thoughts..." />
+              </div>
+              <div class="ws-form-group" style="justify-content: flex-end;">
+                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; padding: 10px 0;">
+                  <input type="checkbox" id="newQuestionRequired" checked style="width: 16px; height: 16px;" />
+                  <span>Required question</span>
+                </label>
+              </div>
+            </div>
+            <button type="submit" id="addQuestionBtn" class="ws-btn ws-btn-gold">
+              <i class="fa-solid fa-plus"></i> Add Question
+            </button>
+          </form>
+
+          <div class="ws-section-label">
+            <i class="fa-solid fa-list-ul"></i>
+            <span>Active Dynamic Questions</span>
+          </div>
+
+          <div id="questionsListWrap"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Individual Response Detail Modal -->
+  <div class="modal-overlay" id="responseDetailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="modal-card" style="max-width: 680px;">
+      <button class="modal-close-btn" id="detailModalCloseBtn" aria-label="Close Response Details">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      <div class="modal-header">
+        <div class="modal-icon-wrap">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+        <div class="modal-title-group">
+          <h2 class="modal-title" id="detailModalTitle">Response Details</h2>
+          <span class="modal-subtitle" id="detailModalSubtitle"></span>
+        </div>
+      </div>
+      <div class="modal-body" id="detailModalBody"></div>
+    </div>
+  </div>
+
+  <footer class="ws-portal-footer">
+    © 2026 AARIXA INNOVIX PRIVATE LIMITED. Wealth Spaze™
+  </footer>
+
+  <script type="module" src="ws-admin.js"></script>
+</body>
+
+</html>

@@ -4,9 +4,18 @@ import multer from 'multer';
 import nodemailer from 'nodemailer';
 import { google } from 'googleapis';
 import crypto from 'crypto';
+import fs from 'fs';
 import dotenv from 'dotenv';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import QRCode from 'qrcode';
+import {
+  getQuestions,
+  addQuestion,
+  deleteQuestion,
+  addResponse,
+  getResponses
+} from './thoughts-store.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -717,6 +726,249 @@ app.post('/api/book-demo', async (req, res) => {
       status: 0,
       message: 'Failed to book demo: ' + err.message
     });
+  }
+});
+
+// ================= HIDDEN PAGES: THOUGHTS FORM, QR CODE & ADMIN PORTAL =================
+
+function resolvePagePath(filename) {
+  const distFile = path.join(__dirname, 'dist', filename);
+  return fs.existsSync(distFile) ? distFile : path.join(__dirname, filename);
+}
+
+app.get(['/thoughts', '/thoughts.html'], (_req, res) => {
+  res.sendFile(resolvePagePath('thoughts.html'));
+});
+
+app.get(['/thoughts-qr', '/thoughts-qr.html'], (_req, res) => {
+  res.sendFile(resolvePagePath('thoughts-qr.html'));
+});
+
+app.get(['/ws-admin', '/ws-admin.html'], (_req, res) => {
+  res.sendFile(resolvePagePath('ws-admin.html'));
+});
+
+// Admin Auth Helpers
+const RUNTIME_FALLBACK_SECRET = crypto.randomBytes(32).toString('hex');
+
+function getSessionSecret() {
+  return process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD || RUNTIME_FALLBACK_SECRET;
+}
+
+function safeEqualText(a, b) {
+  const hashA = crypto.createHash('sha256').update(String(a)).digest();
+  const hashB = crypto.createHash('sha256').update(String(b)).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function signAdminToken(username) {
+  const payload = Buffer.from(
+    JSON.stringify({
+      sub: username,
+      exp: Date.now() + 12 * 60 * 60 * 1000
+    })
+  ).toString('base64url');
+  const sig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyAdminToken(token) {
+  if (!token || typeof token !== 'string' || !token.includes('.')) return null;
+  const [payload, sig] = token.split('.');
+  const expectedSig = crypto.createHmac('sha256', getSessionSecret()).update(payload).digest('base64url');
+  if (!safeEqualText(sig, expectedSig)) return null;
+  try {
+    const decoded = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!decoded.exp || decoded.exp < Date.now()) return null;
+    return decoded;
+  } catch {
+    return null;
+  }
+}
+
+function requireAdminAuth(req, res, next) {
+  const authHeader = req.headers.authorization || '';
+  const token = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+  const session = verifyAdminToken(token);
+  if (!session) {
+    return res.status(401).json({ status: 0, message: 'Unauthorized. Please log in.' });
+  }
+  req.adminUser = session.sub;
+  next();
+}
+
+// Public: Fetch active dynamic questions for /thoughts
+app.get('/api/thoughts/questions', (_req, res) => {
+  try {
+    const questions = getQuestions();
+    return res.status(200).json({ status: 1, questions });
+  } catch (err) {
+    console.error('[WealthSpaze] Error reading thoughts questions:', err);
+    return res.status(500).json({ status: 0, message: 'Unable to load questions.' });
+  }
+});
+
+// Public: Submit response on /thoughts
+app.post('/api/thoughts/submit', (req, res) => {
+  try {
+    const { eventName, date, name, phone, email, answers } = req.body || {};
+
+    if (!eventName?.trim() || !date?.trim() || !name?.trim() || !phone?.trim() || !email?.trim()) {
+      return res.status(400).json({
+        status: 0,
+        message: 'Event Name, Date, Name, Phone Number, and Email are all mandatory.'
+      });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return res.status(400).json({ status: 0, message: 'Please enter a valid email address.' });
+    }
+
+    const activeQuestions = getQuestions();
+    const answerMap = new Map();
+    if (Array.isArray(answers)) {
+      for (const item of answers) {
+        if (item && item.questionId) {
+          answerMap.set(String(item.questionId), String(item.answer || '').trim());
+        }
+      }
+    }
+
+    const normalizedAnswers = [];
+    for (const q of activeQuestions) {
+      const val = answerMap.get(q.id) || '';
+      if (q.required && !val) {
+        return res.status(400).json({
+          status: 0,
+          message: `Please answer the required question: "${q.text}"`
+        });
+      }
+      normalizedAnswers.push({
+        questionId: q.id,
+        questionText: q.text,
+        answer: val
+      });
+    }
+
+    const saved = addResponse({
+      eventName,
+      date,
+      name,
+      phone,
+      email,
+      answers: normalizedAnswers
+    });
+
+    return res.status(200).json({
+      status: 1,
+      message: 'Thank you for sharing your thoughts about Wealth Spaze!',
+      id: saved.id
+    });
+  } catch (err) {
+    console.error('[WealthSpaze] Error saving thoughts response:', err);
+    return res.status(500).json({ status: 0, message: 'Failed to submit response.' });
+  }
+});
+
+// Public: Generate QR Code pointing to /thoughts
+app.get('/api/thoughts/qr', async (req, res) => {
+  try {
+    const forwardedProto = req.headers['x-forwarded-proto'];
+    const protocol = forwardedProto ? String(forwardedProto).split(',')[0].trim() : req.protocol;
+    const host = req.get('host');
+    const targetUrl = `${protocol}://${host}/thoughts`;
+
+    const qrDataUrl = await QRCode.toDataURL(targetUrl, {
+      width: 360,
+      margin: 2,
+      color: {
+        dark: '#00234B',
+        light: '#FFFFFF'
+      }
+    });
+
+    return res.status(200).json({ status: 1, qrDataUrl, targetUrl });
+  } catch (err) {
+    console.error('[WealthSpaze] Error generating QR code:', err);
+    return res.status(500).json({ status: 0, message: 'Failed to generate QR code.' });
+  }
+});
+
+// Admin: Login
+app.post('/api/ws-admin/login', (req, res) => {
+  const configuredUser = process.env.ADMIN_USERNAME;
+  const configuredPass = process.env.ADMIN_PASSWORD;
+
+  if (!configuredUser || !configuredPass) {
+    return res.status(503).json({
+      status: 0,
+      message: 'Admin credentials are not configured in .env (set ADMIN_USERNAME and ADMIN_PASSWORD).'
+    });
+  }
+
+  const { username, password } = req.body || {};
+  if (!username || !password) {
+    return res.status(400).json({ status: 0, message: 'Username and password are required.' });
+  }
+
+  if (!safeEqualText(username.trim(), configuredUser) || !safeEqualText(password, configuredPass)) {
+    return res.status(401).json({ status: 0, message: 'Invalid username or password.' });
+  }
+
+  const token = signAdminToken(configuredUser);
+  return res.status(200).json({ status: 1, token, username: configuredUser });
+});
+
+// Admin: Overview (questions + responses + stats)
+app.get('/api/ws-admin/overview', requireAdminAuth, (_req, res) => {
+  try {
+    const questions = getQuestions();
+    const responses = getResponses();
+    const uniqueEvents = new Set(responses.map((r) => r.eventName.toLowerCase())).size;
+
+    return res.status(200).json({
+      status: 1,
+      questions,
+      responses,
+      stats: {
+        totalResponses: responses.length,
+        uniqueEvents,
+        activeQuestions: questions.length,
+        latestSubmittedAt: responses[0]?.submittedAt || null
+      }
+    });
+  } catch (err) {
+    console.error('[WealthSpaze] Error loading admin overview:', err);
+    return res.status(500).json({ status: 0, message: 'Failed to load dashboard data.' });
+  }
+});
+
+// Admin: Add question
+app.post('/api/ws-admin/questions', requireAdminAuth, (req, res) => {
+  try {
+    const { text, placeholder, required } = req.body || {};
+    if (!text || !String(text).trim()) {
+      return res.status(400).json({ status: 0, message: 'Question text is required.' });
+    }
+    const question = addQuestion({ text, placeholder, required: required !== false });
+    return res.status(201).json({ status: 1, question });
+  } catch (err) {
+    console.error('[WealthSpaze] Error adding question:', err);
+    return res.status(500).json({ status: 0, message: 'Failed to add question.' });
+  }
+});
+
+// Admin: Delete question
+app.delete('/api/ws-admin/questions/:id', requireAdminAuth, (req, res) => {
+  try {
+    const deleted = deleteQuestion(req.params.id);
+    if (!deleted) {
+      return res.status(404).json({ status: 0, message: 'Question not found.' });
+    }
+    return res.status(200).json({ status: 1, message: 'Question removed.' });
+  } catch (err) {
+    console.error('[WealthSpaze] Error deleting question:', err);
+    return res.status(500).json({ status: 0, message: 'Failed to remove question.' });
   }
 });
 
