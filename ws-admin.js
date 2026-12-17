@@ -12,6 +12,7 @@ const passwordInput = document.getElementById('adminPassword');
 const adminUserLabel = document.getElementById('adminUserLabel');
 const dashAlert = document.getElementById('dashAlert');
 const refreshDashBtn = document.getElementById('refreshDashBtn');
+const downloadAdminQrBtn = document.getElementById('downloadAdminQrBtn');
 const logoutBtn = document.getElementById('logoutBtn');
 
 const statTotalResponses = document.getElementById('statTotalResponses');
@@ -363,6 +364,27 @@ logoutBtn.addEventListener('click', () => {
 });
 
 refreshDashBtn.addEventListener('click', loadOverview);
+
+downloadAdminQrBtn.addEventListener('click', async () => {
+  downloadAdminQrBtn.disabled = true;
+  try {
+    const res = await fetch('/api/thoughts/qr');
+    const data = await res.json();
+    if (!res.ok || data.status !== 1 || !data.qrDataUrl) {
+      throw new Error(data.message || 'Unable to generate QR code.');
+    }
+    const a = document.createElement('a');
+    a.href = data.qrDataUrl;
+    a.download = 'wealthspaze-thoughts-qr.png';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } catch (err) {
+    showDashAlert(err.message || 'Failed to download QR code.');
+  } finally {
+    downloadAdminQrBtn.disabled = false;
+  }
+});
 searchInput.addEventListener('input', renderResponses);
 eventFilterSelect.addEventListener('change', renderResponses);
 
