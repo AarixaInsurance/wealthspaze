@@ -417,7 +417,7 @@ function getIstDateParts(date = new Date()) {
 }
 
 function getDayOfWeekIst(dateStr) {
-  return new Date(`${dateStr}T00:00:00+05:30`).getUTCDay();
+  return new Date(`${dateStr}T12:00:00+05:30`).getUTCDay();
 }
 
 function buildSlotWindow(dateStr, timeStr) {
